@@ -1,7 +1,7 @@
 > **Status: Parked / Retired**
 > This repository is parked/retired per [avd-ops decision 0034](https://avd-ops.dev/docs/decisions/0034-consolidate-control-planes-and-park-layers.html). Use [avd-ops/avd-current-state](https://github.com/avd-ops/avd-current-state), [avd-ops/avd-assess](https://github.com/avd-ops/avd-assess), and [avd-ops/avd-landing-zone](https://github.com/avd-ops/avd-landing-zone) instead.
 
-# avd-migrate â€” Single-Pool AVD Target-State Baseline Designer
+# avd-migrate — Single-Pool AVD Target-State Baseline Designer
 
 Part of [avd-ops](https://avd-ops.dev/), the open toolkit for Azure Virtual Desktop.
 
@@ -15,9 +15,9 @@ Part of [avd-ops](https://avd-ops.dev/), the open toolkit for Azure Virtual Desk
 
 `avd-migrate` (`https://migrate.avd-ops.dev`) is the open-source, single-pool baseline target-state designer for the [avd-ops](https://avd-ops.dev) family. It reads pseudonymous single-tenant Azure outputs from [`avd-current-state`](https://github.com/avd-ops/avd-current-state) and [`avd-assess`](https://github.com/avd-ops/avd-assess):
 
-- **`C11` (`avd-current-state-facts/v1`)** â€” pseudonymous current-state facts exported by `avd_current_state_facts.ps1`.
-- **`C19` (`avd-estate-intake/v1`)** â€” operator intake answers exported by `assess.avd-ops.dev`.
-- **`C27` (`avd-measured-usage/v1`, optional)** â€” 28-day host-pool and user-cohort percentiles exported by `Export-AvdInsightsUsage.ps1`.
+- **`C11` (`avd-current-state-facts/v1`)** — pseudonymous current-state facts exported by `avd_current_state_facts.ps1`.
+- **`C19` (`avd-estate-intake/v1`)** — operator intake answers exported by `assess.avd-ops.dev`.
+- **`C27` (`avd-measured-usage/v1`, optional)** — 28-day host-pool and user-cohort percentiles exported by `Export-AvdInsightsUsage.ps1`.
 
 And emits a schema-valid **`C14` (`avd-target-state/v1`)** manifest (`manifest.json`) plus **`avd-target-approval/v1`** (`manifest.approval.json`) ready for [`avd-landing-zone/scripts/ConvertFrom-AvdTargetState.ps1`](https://github.com/avd-ops/avd-landing-zone#readme).
 
@@ -35,10 +35,10 @@ And emits a schema-valid **`C14` (`avd-target-state/v1`)** manifest (`manifest.j
 
 `avd-migrate` intentionally sizes a **single baseline pooled desktop pool (`tp-01`)** inside a single Azure cloud landing-zone stamp:
 
-- **1 target host pool (`tp-01`, `Pooled`, `Desktop`)** â€” if `C11` contains multiple source host pools or mixed delivery types (`Personal`, `RemoteApp`, `Gpu`), `avd-migrate` merges all source user counts and concurrency into `tp-01` and records transparent `boundaryNotices` describing what was flattened.
-- **Up to 180 session hosts and 1,000 concurrent sessions** â€” capped at the single-pool landing-zone ceiling (`1` subscription, `1` Azure Files Premium profile share).
-- **Basic Tenant-to-Tenant (`T2T`) mode (`-MigrationMode BasicTenantToTenant` / `basic-t2t`)** â€” sizes a single clean-slate `EntraOnly` target pool (`tp-01`) in a destination Entra directory and emits `t2t-checklist.json` (`avd-t2t-basic-checklist/v1`) covering manual user/group provisioning, fresh FSLogix profile creation (or OneDrive Known Folder Move), and destination-tenant `.bicepparam` binding.
-- **100% client-side / offline execution** â€” the browser portal (`site/portal/`) enforces `connect-src 'none'` and never transmits uploaded files over the network. The companion PowerShell CLI (`ConvertTo-AvdTargetState.ps1`) runs completely offline.
+- **1 target host pool (`tp-01`, `Pooled`, `Desktop`)** — if `C11` contains multiple source host pools or mixed delivery types (`Personal`, `RemoteApp`, `Gpu`), `avd-migrate` merges all source user counts and concurrency into `tp-01` and records transparent `boundaryNotices` describing what was flattened.
+- **Up to 180 session hosts and 1,000 concurrent sessions** — capped at the single-pool landing-zone ceiling (`1` subscription, `1` Azure Files Premium profile share).
+- **Basic Tenant-to-Tenant (`T2T`) mode (`-MigrationMode BasicTenantToTenant` / `basic-t2t`)** — sizes a single clean-slate `EntraOnly` target pool (`tp-01`) in a destination Entra directory and emits `t2t-checklist.json` (`avd-t2t-basic-checklist/v1`) covering manual user/group provisioning, fresh FSLogix profile creation (or OneDrive Known Folder Move), and destination-tenant `.bicepparam` binding.
+- **100% client-side / offline execution** — the browser portal (`site/portal/`) enforces `connect-src 'none'` and never transmits uploaded files over the network. The companion PowerShell CLI (`ConvertTo-AvdTargetState.ps1`) runs completely offline.
 
 ## Quick Start (PowerShell 7.2+)
 
@@ -90,4 +90,4 @@ node --test "tests/portal/*.test.mjs"
 
 ## License
 
-MIT License â€” see [LICENSE](LICENSE).
+MIT License — see [LICENSE](LICENSE).

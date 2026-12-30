@@ -157,7 +157,7 @@ class ReadinessTest(unittest.TestCase):
         self.assertIn("Microsoft.DesktopVirtualization", r.detail)
 
     def test_overlap_ignores_the_kits_own_network(self):
-        vnets = [{"name": "vnet-avd-sandbox-avd", "rg": "rg-x", "prefixes": ["10.50.0.0/20"]},
+        vnets = [{"name": "vnet-<private-companion-repo>-avd", "rg": "rg-x", "prefixes": ["10.50.0.0/20"]},
                  {"name": "vnet-other", "rg": "rg-y", "prefixes": ["10.50.8.0/24"]}]
         _, results = run(FakeAz({"network vnet list": vnets}))
         r = by_id(results, "net.overlap")[0]

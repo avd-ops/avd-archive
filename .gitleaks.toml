@@ -1,0 +1,40 @@
+# Root gitleaks configuration for avd-ops/avd-archive.
+# Scopes allowlists strictly to verified false positives inherited from the
+# 16 already-archived public source repositories.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "azure-subscription-id"
+description = "Azure subscription ID: never commit a live subscription ID"
+regex = '''(?i)(?:/subscriptions/|subscription[_-]?id['"]?\s*[:=]\s*['"]?|--subscription[= ]['"]?|-SubscriptionId\s+['"]?)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'''
+secretGroup = 1
+keywords = ["subscription"]
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''^0{8}-''',
+  '''-(0000|1111|2222|3333|4444|5555|6666|7777|8888|9999|aaaa|bbbb|cccc|dddd|eeee|ffff)-''',
+]
+
+[[allowlists]]
+description = "avd-aws docs/image-pipeline.md S3Key filename example (inherited from avd-aws/.gitleaks.toml)"
+paths = ['''^avd-aws/docs/image-pipeline\.md$''']
+regexes = ['''avd-win11-24h2-ent\.vhd''']
+
+[[allowlists]]
+description = "Microsoft built-in Key Vault Secrets User RBAC role definition ID in avd-azure"
+paths = ['''^avd-azure/bicep/modules/keyVault\.bicep$''']
+regexes = ['''4633458b-17de-408a-b874-0445c86b69e6''']
+
+[[allowlists]]
+description = "Synthetic JSON key example in avd-second-brain/docs/docs-spec.md"
+paths = ['''^avd-second-brain/docs/docs-spec\.md$''']
+regexes = ['''5b0e2c41a9d7''']
+
+[[allowlists]]
+description = "Synthetic golden test fixture sentinel in avd-second-brain"
+paths = ['''^avd-second-brain/estate_rag/tests/fixtures/estate-rag-golden\.json$''']
+regexes = ['''POISON_PROPOSED_QUARTZ_9821''']

@@ -30,7 +30,7 @@ class AnswersTest(unittest.TestCase):
     def test_minimal_answers_render_the_platform_stage(self):
         out = answers.tfvars(self.schema, self.resolve({"user_groups": [USERS]}))["platform"]
         self.assertEqual(out["tenant_id"], TENANT)
-        self.assertEqual(out["prefix"], "avd-sandbox")
+        self.assertEqual(out["prefix"], "<private-companion-repo>")
         self.assertEqual(out["address_space"], ["10.50.0.0/20"])
         self.assertEqual(out["subnets"], {"session_hosts": "10.50.0.0/22", "private_endpoints": "10.50.4.0/27"})
         self.assertNotIn("hub_vnet_id", out)
@@ -98,7 +98,7 @@ class AnswersTest(unittest.TestCase):
             written = answers.render(self.schema, {"user_groups": [USERS]}, Path(d), source=source, group=group)
             self.assertEqual([p.name for p in written], ["setup.auto.tfvars.json", "setup.auto.tfvars.json"])
             self.assertEqual(json.loads(written[0].read_text())["host_count"], 1)
-            self.assertEqual(json.loads(written[1].read_text())["prefix"], "avd-sandbox")
+            self.assertEqual(json.loads(written[1].read_text())["prefix"], "<private-companion-repo>")
 
     def test_day_2_parameters_and_images_stage(self):
         resolved = self.resolve({
@@ -117,7 +117,7 @@ class AnswersTest(unittest.TestCase):
         self.assertEqual(stages["platform"]["host_generation"], "a")
         self.assertEqual(stages["platform"]["auto_shutdown_time"], "2200")
         self.assertEqual(stages["platform"]["monthly_budget_amount"], 250)
-        self.assertEqual(stages["images"]["prefix"], "avd-sandbox")
+        self.assertEqual(stages["images"]["prefix"], "<private-companion-repo>")
         import check
         for stage, folder in [("platform", "01-platform"), ("images", "02-images")]:
             declared = check.root_variables(answers.ROOT / "environments" / "example" / folder)

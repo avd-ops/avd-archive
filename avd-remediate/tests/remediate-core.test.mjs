@@ -11,12 +11,12 @@ const Core = require(path.join(ROOT, 'site/portal/remediate-core.js'));
 const Catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'playbooks/catalog.json'), 'utf8'));
 const Platforms = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/platforms.json'), 'utf8'));
 
-test('remediate-core.js PLAYBOOKS and DOMAINS match playbooks/catalog.json and contain zero hardcoded avd-sandbox strings', () => {
+test('remediate-core.js PLAYBOOKS and DOMAINS match playbooks/catalog.json and contain zero hardcoded <private-companion-repo> strings', () => {
   assert.deepEqual(Core.DOMAINS, Catalog.domains);
   assert.deepEqual(Core.PLAYBOOKS, Catalog.playbooks);
   assert.equal(Core.PLAYBOOKS.length, 22);
   const rawCatalog = fs.readFileSync(path.join(ROOT, 'playbooks/catalog.json'), 'utf8');
-  assert.doesNotMatch(rawCatalog, /avd-sandbox/i, 'playbooks/catalog.json must be tenant-agnostic');
+  assert.doesNotMatch(rawCatalog, /<private-companion-repo>/i, 'playbooks/catalog.json must be tenant-agnostic');
 });
 
 test('diagnose() ranks all 5 Plane B Staff AI Governance playbooks #1 for representative queries', () => {
@@ -339,7 +339,7 @@ test('fileInboxNote() classifies raw inbox notes and updates existing vault note
   assert.match(createdDecision.markdown, /environments: \[contoso-prod\]/);
 });
 
-test('inferEnvironmentName() resolves environment from explicit envName, C21, snapshotRelPath, or vault notes without hardcoding avd-sandbox', () => {
+test('inferEnvironmentName() resolves environment from explicit envName, C21, snapshotRelPath, or vault notes without hardcoding <private-companion-repo>', () => {
   assert.equal(Core.inferEnvironmentName({ envName: 'fabrikam-prod' }, [], {}), 'fabrikam-prod');
   assert.equal(Core.inferEnvironmentName({ snapshotRelPath: 'environments/northwind-dev/snapshots/20261021T032412-inventory.json' }, [], {}), 'northwind-dev');
   assert.equal(Core.inferEnvironmentName({ c21: { environment: 'usgov-avd' } }, [], {}), 'usgov-avd');

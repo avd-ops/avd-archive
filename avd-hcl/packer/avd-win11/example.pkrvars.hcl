@@ -3,10 +3,10 @@
 subscription_id      = "00000000-0000-0000-0000-000000000000"
 tenant_id            = "00000000-0000-0000-0000-000000000001"
 location             = "eastus2"
-build_resource_group = "rg-avd-sandbox-images-build"
+build_resource_group = "rg-<private-companion-repo>-images-build"
 
 gallery = {
-  resource_group   = "rg-avd-sandbox-images"
+  resource_group   = "rg-<private-companion-repo>-images"
   name             = "gal_avd_sandbox_avd"
   image_definition = "win11-24h2-avd-m365"
   replica_regions  = ["eastus2"]
