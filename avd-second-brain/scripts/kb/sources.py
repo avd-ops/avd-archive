@@ -1,0 +1,241 @@
+# Adapted from nickprignano/2ndbrain (Apache-2.0) and changed for avd-second-brain; see scripts/kb/NOTICE.
+"""Fetchers for the KB curator. Standard library only, so it runs on any CI runner."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+
+USER_AGENT = "avd-second-brain-kb-curator"
+GITHUB_API = "https://api.github.com"
+# Commit titles that never belong in a digest: merges and dependency bumps (from 2ndbrain).
+NOISE = re.compile(r"^(Merge (pull request|branch|remote-tracking)|Bump |(build|chore)\(deps)", re.I)
+
+
+@dataclass
+class Item:
+    title: str
+    url: str
+    date: datetime
+    text: str = ""
+    note: str = ""
+
+
+# A feed or API that answers 5xx (YouTube's feeds return a transient HTTP 500 now and then) gets
+# one more try after a short wait before the source counts as failed for this run.
+SERVER_ERROR_RETRIES = 1
+SERVER_ERROR_WAIT = 5.0
+
+
+def http_get(url: str, headers: dict | None = None) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
+    for attempt in range(SERVER_ERROR_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 or attempt == SERVER_ERROR_RETRIES:
+                raise
+            time.sleep(SERVER_ERROR_WAIT * (2 ** attempt))
+
+
+def github(path: str, params: dict | None = None):
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    url = f"{GITHUB_API}{path}"
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        try:
+            return json.loads(http_get(url, headers))
+        except urllib.error.HTTPError as exc:
+            wait = rate_limit_wait(exc, attempt)
+            if wait is None or attempt == RATE_LIMIT_RETRIES:
+                raise
+            time.sleep(wait)
+
+
+# Search allows about 10 code searches a minute; a prior-art run makes several in a row.
+RATE_LIMIT_RETRIES = 3
+
+
+def rate_limit_wait(exc: urllib.error.HTTPError, attempt: int) -> float | None:
+    """Seconds to wait before retrying a rate-limited GitHub call, or None if it isn't one.
+
+    A 429, or a 403 that says the limit is spent, is a rate limit. Any other 403 (a blocked
+    network, a missing permission) is not, so it fails at once.
+    """
+    remaining = exc.headers.get("x-ratelimit-remaining") if exc.headers else None
+    if exc.code != 429 and not (exc.code == 403 and (remaining == "0" or exc.headers.get("retry-after"))):
+        return None
+    retry_after = exc.headers.get("retry-after") if exc.headers else None
+    if retry_after and retry_after.isdigit():
+        return min(float(retry_after), 60.0)
+    return min(10.0 * (2 ** attempt), 60.0)
+
+
+def parse_date(value: str) -> datetime:
+    value = value.strip()
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        dt = parsedate_to_datetime(value)
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def first_line(text: str) -> str:
+    return (text or "").strip().splitlines()[0] if (text or "").strip() else ""
+
+
+def github_releases(src: dict, since: datetime) -> list[Item]:
+    items = []
+    for rel in github(f"/repos/{src['repo']}/releases", {"per_page": 30}):
+        if rel.get("draft") or not rel.get("published_at"):
+            continue
+        date = parse_date(rel["published_at"])
+        if date < since:
+            continue
+        items.append(Item(
+            title=f"{src['repo']} {rel.get('name') or rel['tag_name']}",
+            url=rel["html_url"],
+            date=date,
+            text=rel.get("body") or "",
+            note="pre-release" if rel.get("prerelease") else "",
+        ))
+    return items
+
+
+def github_commits(src: dict, since: datetime) -> list[Item]:
+    params = {"since": since.strftime("%Y-%m-%dT%H:%M:%SZ"), "per_page": 50}
+    if src.get("path"):
+        params["path"] = src["path"]  # only commits touching this file or folder
+    commits = github(f"/repos/{src['repo']}/commits", params)
+    return [
+        Item(
+            title=first_line(c["commit"]["message"]),
+            url=c["html_url"],
+            date=parse_date(c["commit"]["committer"]["date"]),
+            text=c["commit"]["message"],
+        )
+        for c in commits
+        if not NOISE.match(first_line(c["commit"]["message"]))
+    ]
+
+
+def github_org_repos(src: dict, since: datetime) -> list[Item]:
+    path = f"/users/{src['user']}/repos" if "user" in src else f"/orgs/{src['org']}/repos"
+    items = []
+    for repo in github(path, {"sort": "pushed", "per_page": 50}):
+        created = parse_date(repo["created_at"])
+        pushed = parse_date(repo["pushed_at"]) if repo.get("pushed_at") else created
+        if pushed < since:
+            continue
+        items.append(Item(
+            title=repo["full_name"] + (f": {repo['description']}" if repo.get("description") else ""),
+            url=repo["html_url"],
+            date=max(created, pushed),
+            text=repo.get("description") or "",
+            note="new repo" if created >= since else "updated",
+        ))
+    return items
+
+
+def github_search(src: dict, since: datetime) -> list[Item]:
+    query = f"{src['query']} created:>={since.date().isoformat()}"
+    result = github("/search/repositories", {"q": query, "sort": "updated", "per_page": 30})
+    return [
+        Item(
+            title=r["full_name"] + (f": {r['description']}" if r.get("description") else ""),
+            url=r["html_url"],
+            date=parse_date(r["created_at"]),
+            text=r.get("description") or "",
+            note=f"{r.get('stargazers_count', 0)} stars",
+        )
+        for r in result.get("items", [])
+    ]
+
+
+def github_issues(src: dict, since: datetime) -> list[Item]:
+    query = f"repo:{src['repo']} updated:>={since.date().isoformat()}"
+    result = github("/search/issues", {"q": query, "sort": "updated", "per_page": 30})
+    items = []
+    for i in result.get("items", []):
+        created = parse_date(i["created_at"])
+        kind = "PR" if "pull_request" in i else "issue"
+        items.append(Item(
+            title=f"{kind} #{i['number']}: {i['title']}",
+            url=i["html_url"],
+            date=parse_date(i["updated_at"]),
+            text=i.get("body") or "",
+            note=f"new {kind}" if created >= since else f"{i['state']}, updated",
+        ))
+    return items
+
+
+def feed(src: dict, since: datetime) -> list[Item]:
+    root = ET.fromstring(http_get(src["url"]))
+    atom = "{http://www.w3.org/2005/Atom}"
+    items = []
+    for node in root.iter():
+        if node.tag == "item":  # RSS
+            title = node.findtext("title", "")
+            link = node.findtext("link", "")
+            date = node.findtext("pubDate") or node.findtext("{http://purl.org/dc/elements/1.1/}date")
+            text = node.findtext("description", "")
+        elif node.tag == f"{atom}entry":
+            title = node.findtext(f"{atom}title", "")
+            link_el = node.find(f"{atom}link")
+            link = link_el.get("href", "") if link_el is not None else ""
+            date = node.findtext(f"{atom}updated") or node.findtext(f"{atom}published")
+            text = node.findtext(f"{atom}summary", "")
+        else:
+            continue
+        if not date:
+            continue
+        dt = parse_date(date)
+        if dt >= since:
+            items.append(Item(title=title.strip(), url=link.strip(), date=dt, text=text or ""))
+    return items
+
+
+def zendesk(src: dict, since: datetime) -> list[Item]:
+    base = src["url"].rstrip("/")
+    data = json.loads(http_get(
+        f"{base}/api/v2/help_center/articles.json?sort_by=updated_at&sort_order=desc&per_page=50"))
+    items = []
+    for art in data.get("articles", []):
+        date = parse_date(art["updated_at"])
+        if date < since:
+            break
+        created = parse_date(art["created_at"])
+        items.append(Item(
+            title=art["title"],
+            url=art["html_url"],
+            date=date,
+            text=art.get("body") or "",
+            note="new article" if created >= since else "updated",
+        ))
+    return items
+
+
+FETCHERS = {
+    "github_releases": github_releases,
+    "github_commits": github_commits,
+    "github_org_repos": github_org_repos,
+    "github_user_repos": github_org_repos,
+    "github_search": github_search,
+    "github_issues": github_issues,
+    "feed": feed,
+    "zendesk": zendesk,
+}

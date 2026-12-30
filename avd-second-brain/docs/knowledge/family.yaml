@@ -1,0 +1,33 @@
+# The knowledge base family: sibling KBs that share this KB's format and know about each other.
+# Schema: schema/family.schema.json, the same in every KB. How it works:
+# curation.md#staying-aligned-with-the-family. Add a sibling's repo once it's known, then add
+# its two sources in sources.toml.
+#
+# Lanes (decision 0012): `claude_project` names the Claude project that does a sibling's work, and
+# `not_here` lists work this project never does, with the sibling that owns it. An assistant that
+# gets an ask in a `not_here` lane refers it to the owner instead of building it, and reads the
+# owner's KB before researching anything near it. validate.py fails on a tracked file matching a
+# `files` glob; prior_art.py prints the owner when a query matches `keywords`.
+
+format_version: 1
+projects:
+- id: avd
+  name: AVD
+  self: true
+  repo: avd-ops/avd-second-brain
+  kb_path: docs/knowledge
+  role: member
+  focus: Desktop DevOps intelligence across Azure Virtual Desktop, Windows 365 and Microsoft Intune (assess, inventory, deploy, operate), and the memory layer behind avd-swarm
+  owns: [Azure Virtual Desktop platform, Windows 365 Cloud PCs, Intune policy-as-code and assignment filters, FSLogix, session host and Cloud PC images, the AVD landing zone and its operations, the contracts between the AVD repos]
+  format_version: 1
+  claude_project: AVD
+  builds_in: [avd-landing-zone, avd-entra, avd-intune, avd-m365, avd-azure, avd-power-platform, avd-swarm, avd-second-brain, avd-current-state, avd-liquidware, avd-servicenow, avd-ops]
+- id: avd-ops
+  name: avd-ops
+  repo: avd-ops/avd-ops
+  kb_path: docs/knowledge
+  role: reference
+  focus: 'The front door for the AVD repos: avd-ops.dev, onboarding and user docs'
+  owns: [onboarding and user-facing docs for the AVD repos, the avd-ops.dev site and design system,
+    the list of family repos (repos.json)]
+  format_version: 1
