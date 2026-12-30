@@ -1,0 +1,239 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "avd-ops/avd-hcl",
+  "documentNamespace": "https://github.com/avd-ops/avd-hcl/sbom/spdx-2.3",
+  "creationInfo": {
+    "created": "2026-12-16T14:45:28Z",
+    "creators": [
+      "Organization: avd-ops",
+      "Tool: avd-ops-sbom-generator-1.1.0"
+    ],
+    "comment": "Software Bill of Materials (SPDX 2.3) for pinned GitHub Actions, runtime packages, and CI toolchain dependencies."
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-avd-hcl",
+      "name": "avd-ops/avd-hcl",
+      "versionInfo": "HEAD",
+      "downloadLocation": "https://github.com/avd-ops/avd-hcl",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/avd-ops/avd-hcl"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-actions-checkout-v7.0.1--3d3c42e5aac5",
+      "name": "actions/checkout",
+      "versionInfo": "v7.0.1 (3d3c42e5aac5)",
+      "downloadLocation": "https://github.com/actions/checkout",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-actions-setup-python-v7.1.0--6d4fd22b2046",
+      "name": "actions/setup-python",
+      "versionInfo": "v7.1.0 (6d4fd22b2046)",
+      "downloadLocation": "https://github.com/actions/setup-python",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-avd-ops-avd-ops-main--dd7b5ecc050e",
+      "name": "avd-ops/avd-ops",
+      "versionInfo": "main (dd7b5ecc050e)",
+      "downloadLocation": "https://github.com/avd-ops/avd-ops",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/avd-ops/avd-ops@dd7b5ecc050eb477c1ff33148b5c9a806011d71e"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-azure-azapi-2.14.0",
+      "name": "registry.terraform.io/azure/azapi",
+      "versionInfo": "2.14.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/azure/azapi@2.14.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-hashicorp-azuread-3.10.0",
+      "name": "registry.terraform.io/hashicorp/azuread",
+      "versionInfo": "3.10.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/hashicorp/azuread@3.10.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-hashicorp-azurerm-5.16.0",
+      "name": "registry.terraform.io/hashicorp/azurerm",
+      "versionInfo": "5.16.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/hashicorp/azurerm@5.16.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-hashicorp-random-3.9.1",
+      "name": "registry.terraform.io/hashicorp/random",
+      "versionInfo": "3.9.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/hashicorp/random@3.9.1"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-hashicorp-time-0.14.2",
+      "name": "registry.terraform.io/hashicorp/time",
+      "versionInfo": "0.14.2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/hashicorp/time@0.14.2"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-terraform-integrations-github-6.13.0",
+      "name": "registry.terraform.io/integrations/github",
+      "versionInfo": "6.13.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:terraform/integrations/github@6.13.0"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-actions-checkout-v7.0.1--3d3c42e5aac5",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-actions-setup-python-v7.1.0--6d4fd22b2046",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-avd-ops-avd-ops-main--dd7b5ecc050e",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-azure-azapi-2.14.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-hashicorp-azuread-3.10.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-hashicorp-azurerm-5.16.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-hashicorp-random-3.9.1",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-hashicorp-time-0.14.2",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-terraform-integrations-github-6.13.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-avd-hcl"
+    }
+  ]
+}

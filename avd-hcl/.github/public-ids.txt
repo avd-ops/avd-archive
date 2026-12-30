@@ -1,0 +1,22 @@
+# Microsoft's public, well-known IDs, the same in every tenant. The Guard allows a GUID only if it
+# is a 00000000-...-0000000000xx placeholder or listed here, each with a comment and a source.
+
+# Azure Virtual Desktop service principal application ID
+# https://learn.microsoft.com/azure/virtual-desktop/service-principal-assign-roles
+9cdead84-a844-4324-93f2-b2e6bb768d07
+
+# Intune MDM application ID, passed as mdmId to the AADLoginForWindows extension
+# https://learn.microsoft.com/azure/virtual-desktop/azure-ad-joined-session-hosts
+0000000a-0000-0000-c000-000000000000
+
+# Microsoft Graph application ID, looked up to grant the pipeline identities their Graph roles
+# https://learn.microsoft.com/troubleshoot/entra/entra-id/governance/verify-first-party-apps-sign-in
+00000003-0000-0000-c000-000000000000
+
+# Azure built-in Contributor role definition ID (for Azure Lighthouse authorizations)
+# https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/privileged#contributor
+b24988ac-6180-42a0-ab88-20f7382dd24c
+
+# Azure built-in Managed Services Registration Assignment Delete Role (for Azure Lighthouse cleanup)
+# https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/management-and-governance#managed-services-registration-assignment-delete-role
+91c1777a-f3dc-4fae-b103-61d183457e46
