@@ -1,0 +1,19 @@
+name: release
+
+# Publishes a provenance-attested GitHub Release on SemVer tag push (avd-ops ADR 0029).
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+jobs:
+  release:
+    uses: avd-ops/avd-ops/.github/workflows/reusable-release.yml@2c162e855b8b7867170dc259d2331aec4345df9d # main
+    with:
+      default-branch: 'main'
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
